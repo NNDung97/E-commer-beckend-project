@@ -1,0 +1,22 @@
+{
+  "name": "cheesefamilyshop",
+  "version": "1.0.0",
+  "description": "e-comerce web app",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nekokuro245/cheesefamilyshop.git"
+  },
+  "author": "Hoang Tri Dung",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/nekokuro245/cheesefamilyshop/issues"
+  },
+  "homepage": "https://github.com/nekokuro245/cheesefamilyshop#readme",
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
