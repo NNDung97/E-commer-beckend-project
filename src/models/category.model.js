@@ -3,7 +3,8 @@ import sequelize from '../config/database.js';
 
 const Category = sequelize.define('Category', {
   name: { type: DataTypes.STRING, allowNull: false },
-  description: DataTypes.TEXT
+  slug: { type: DataTypes.STRING },
+  description: DataTypes.TEXT,
 }, {
   tableName: 'categories',
   timestamps: true,

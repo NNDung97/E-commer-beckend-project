@@ -2,27 +2,63 @@ import { Product, Category } from '../models/index.js';
 import slugify from 'slugify';
 import { Op } from 'sequelize';
 
-export const getAllProducts = async (search) => {
-  const whereClause = search
-    ? {
-        name: {
-          [Op.like]: `%${search}%`
-        }
-      }
-    : {};
+export const getAllProducts = async (query) => {
+  const {
+    page = 1,
+    limit = 10,
+    search,
+    category,
+    sort = 'created_desc'
+  } = query;
 
-  const products = await Product.findAll({
+  const offset = (page - 1) * limit;
+  const whereClause = {};
+
+  // Tìm kiếm theo tên
+  if (search) {
+    whereClause.name = { [Op.like]: `%${search}%` };
+  }
+
+  // Lọc theo category
+  const include = [
+    {
+      model: Category,
+      as: 'category',
+      attributes: ['id', 'name', 'slug'],
+    }
+  ];
+
+  if (category) {
+    include[0].where = {
+      [Op.or]: [
+        { slug: category },
+        { id: !isNaN(category) ? parseInt(category) : null }
+      ]
+    };
+    include[0].required = true; // Nếu muốn chỉ lấy sản phẩm có category match
+  }
+
+  // Sắp xếp
+  let order = [['created_at', 'DESC']];
+  if (sort === 'price_asc') order = [['price', 'ASC']];
+  if (sort === 'price_desc') order = [['price', 'DESC']];
+  if (sort === 'name_asc') order = [['name', 'ASC']];
+  if (sort === 'created_asc') order = [['created_at', 'ASC']];
+
+  const { rows, count } = await Product.findAndCountAll({
     where: whereClause,
-    include: [
-      {
-        model: Category,
-        as: 'category',
-        attributes: ['id', 'name', 'description']
-      }
-    ]
+    include,
+    offset: parseInt(offset),
+    limit: parseInt(limit),
+    order
   });
 
-  return products;
+  return {
+    products: rows,
+    total: count,
+    currentPage: parseInt(page),
+    totalPages: Math.ceil(count / limit)
+  };
 };
 
 export const getProductBySlug = async (slug) => {

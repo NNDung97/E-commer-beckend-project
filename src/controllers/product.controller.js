@@ -2,9 +2,8 @@ import * as productService from '../services/product.service.js';
 
 export const getAllProducts = async (req, res) => {
   try {
-    const { search } = req.query;
-    const products = await productService.getAllProducts(search);
-    res.json(products);
+    const result = await productService.getAllProducts(req.query);
+    res.json(result);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Lỗi khi lấy danh sách sản phẩm' });

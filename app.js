@@ -1,6 +1,7 @@
 import express from 'express';
 import dotenv from 'dotenv';
 import productRoutes from './src/routes/product.routes.js';
+import categoryRoutes from './src/routes/category.routes.js';
 
 dotenv.config();
 
@@ -10,6 +11,7 @@ app.use(express.json());
 
 // Định tuyến API
 app.use('/api/products', productRoutes);
+app.use('/api/categories', categoryRoutes);
 
 // Middleware lỗi 404
 app.use((req, res) => {
