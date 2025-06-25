@@ -19,6 +19,11 @@ export const getAllProducts = async (query) => {
     whereClause.name = { [Op.like]: `%${search}%` };
   }
 
+  // Lọc theo status nếu có
+  if (query.status) {
+    whereClause.status = query.status;
+  }
+
   // Lọc theo category
   const include = [
     {
@@ -141,3 +146,30 @@ export const restoreProduct = async (id) => {
   return true;
 };
 
+export const updateProductStatus = async (id, newStatus) => {
+  const product = await Product.findByPk(id);
+  if (!product) return null;
+
+  product.status = newStatus;
+  await product.save();
+
+  return product;
+};
+
+export const getLowStockProducts = async (minQuantity = 10) => {
+  const products = await Product.findAll({
+    where: {
+      quantity: {
+        [Op.lt]: minQuantity,
+      },
+      status: 'active',          // ✅ Optional: Chỉ lấy sản phẩm đang active
+    },
+    include: [{
+      model: Category,
+      as: 'category',
+      attributes: ['id', 'name', 'slug'],
+    }],
+  });
+
+  return products;
+};

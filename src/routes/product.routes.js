@@ -7,7 +7,9 @@ import {
   updateProduct,
   deleteProduct,
   getDeletedProducts,     
-  restoreProduct          
+  restoreProduct,
+  updateProductStatus,
+  lowStockWarning
 } from '../controllers/product.controller.js';
 
 const router = express.Router();
@@ -16,12 +18,16 @@ const router = express.Router();
 router.get('/deleted', getDeletedProducts);       
 router.patch('/restore/:id', restoreProduct);   
 
-// Các route có sẵn
+// Lấy danh sách sản phẩm tồn kho thấp
+router.get('/low-stock', lowStockWarning);
+
+// Các route còn lại
 router.get('/', getAllProducts);
 router.get('/slug/:slug', getProductBySlug);
 router.get('/:id', getProductById);
 router.post('/', createProduct);
 router.put('/:id', updateProduct);
+router.put('/:id/status', updateProductStatus);
 router.delete('/:id', deleteProduct);
 
 export default router;

@@ -90,3 +90,43 @@ export const restoreProduct = async (req, res) => {
     res.status(500).json({ message: 'Lỗi khi khôi phục sản phẩm' });
   }
 };
+
+export const updateProductStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    const allowedStatuses = ['active', 'inactive', 'out_of_stock', 'coming_soon'];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).json({ message: 'Trạng thái không hợp lệ' });
+    }
+
+    const updated = await productService.updateProductStatus(id, status);
+
+    if (!updated) {
+      return res.status(404).json({ message: 'Không tìm thấy sản phẩm để cập nhật trạng thái' });
+    }
+
+    res.json({ message: 'Cập nhật trạng thái thành công' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Lỗi server khi cập nhật trạng thái', error });
+  }
+};
+
+export const lowStockWarning = async (req, res) => {
+  try {
+    const minQuantity = req.query.minQuantity ? parseInt(req.query.minQuantity) : 10;
+
+    const products = await productService.getLowStockProducts(minQuantity);  // ✅ Gọi đúng theo chuẩn các service khác
+
+    res.json({
+      message: `Các sản phẩm còn ít hơn ${minQuantity} sản phẩm trong kho`,
+      products,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Lỗi khi kiểm tra tồn kho thấp', error });
+  }
+};
