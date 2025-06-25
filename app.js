@@ -4,12 +4,17 @@ import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import productRoutes from './src/routes/product.routes.js';
 import categoryRoutes from './src/routes/category.routes.js';
+import userRouter from './src/routes/user.routes.js';
+import productImageRoutes from './src/routes/productImage.routes.js';
+import authRouter from './src/routes/auth.routes.js';
 
 dotenv.config();
 
 const app = express();
 
 app.use(express.json());
+
+app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 // Định tuyến API
 app.use('/api/users',userRouter)
