@@ -1,15 +1,13 @@
-const mysql = require('mysql2/promise');
-require('dotenv').config(); // Đọc biến môi trường từ .env
+import mysql from 'mysql2/promise';
+import dotenv from 'dotenv';
+dotenv.config();
 
-const pool = mysql.createPool({
-  host: process.env.DB_HOST,        // ví dụ: localhost hoặc IP server
-  user: process.env.DB_USER,        // ví dụ: root
-  password: process.env.DB_PASSWORD,// mật khẩu
-  database: process.env.DB_NAME,    // tên database
+const db = await mysql.createPool({
+  host: process.env.DB_HOST,
   port: process.env.DB_PORT || 3306,
-  waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
 });
 
-module.exports = pool;
+export default db;
