@@ -1,6 +1,7 @@
 import * as messageService from '../services/message.service.js';
+import User from '../models/user.model.js';
 
-// Gửi tin nhắn
+// ✅ Gửi tin nhắn
 export const sendMessage = async (req, res) => {
   try {
     const senderId = req.user.id;
@@ -14,33 +15,37 @@ export const sendMessage = async (req, res) => {
     res.status(201).json(message);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Lỗi khi gửi tin nhắn' });
+    res.status(500).json({ message: 'Lỗi khi gửi tin nhắn', error: error.message });
   }
 };
 
-// Lấy lịch sử tin nhắn giữa user và admin
+// ✅ Lấy lịch sử chat giữa currentUser và targetUser
 export const getChatWithUser = async (req, res) => {
   try {
-    const userId = parseInt(req.params.userId);
+    const targetUserId = parseInt(req.params.userId);
     const currentUserId = req.user.id;
+    const isAdmin = req.user.userrole === 'admin';
 
-    // Chỉ admin hoặc chính user mới xem được
-    if (req.user.role !== 'admin' && userId !== currentUserId) {
-      return res.status(403).json({ message: 'Không có quyền' });
+    // Nếu không phải admin → chỉ cho phép xem chat với admin
+    if (!isAdmin) {
+      const targetUser = await User.findByPk(targetUserId);
+      if (!targetUser || targetUser.userrole !== 'admin') {
+        return res.status(403).json({ message: 'Chỉ được phép xem chat với admin' });
+      }
     }
 
-    const messages = await messageService.getMessagesBetweenUsers(currentUserId, userId);
+    const messages = await messageService.getMessagesBetweenUsers(currentUserId, targetUserId);
     res.json(messages);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Lỗi khi lấy chat' });
+    res.status(500).json({ message: 'Lỗi khi lấy chat', error: error.message });
   }
 };
 
-// Lấy danh sách user từng nhắn (admin-only)
+// ✅ Lấy danh sách user đã nhắn với admin (Admin only)
 export const getAllUsersMessagedAdmin = async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
+    if (req.user.userrole !== 'admin') {
       return res.status(403).json({ message: 'Chỉ admin được phép xem' });
     }
 
@@ -48,6 +53,6 @@ export const getAllUsersMessagedAdmin = async (req, res) => {
     res.json(users);
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Lỗi khi lấy danh sách users' });
+    res.status(500).json({ message: 'Lỗi khi lấy danh sách users', error: error.message });
   }
 };

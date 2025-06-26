@@ -12,6 +12,7 @@ import productImageRoutes from './src/routes/productImage.routes.js';
 import productReviewRoutes from './src/routes/productReview.routes.js';
 import authRouter from './src/routes/auth.routes.js';
 import messageRoutes from './src/routes/message.routes.js';
+import notificationRoutes from './src/routes/notification.routes.js';
 
 dotenv.config();
 
@@ -29,6 +30,7 @@ app.use('/api/product-images', productImageRoutes);
 app.use('/api/product-reviews', productReviewRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/auth', authRouter);
 
 // Middleware lỗi 404

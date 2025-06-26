@@ -8,18 +8,18 @@ export const sendMessage = async (senderId, receiverId, content) => {
 };
 
 // Lấy lịch sử tin nhắn giữa 2 người
-export const getMessagesBetweenUsers = async (user1Id, user2Id) => {
+export const getMessagesBetweenUsers = async (userA, userB) => {
   return await Message.findAll({
     where: {
       [Op.or]: [
-        { sender_id: user1Id, receiver_id: user2Id },
-        { sender_id: user2Id, receiver_id: user1Id },
+        { sender_id: userA, receiver_id: userB },
+        { sender_id: userB, receiver_id: userA },
       ],
     },
     order: [['created_at', 'ASC']],
     include: [
-      { model: User, as: 'sender', attributes: ['id', 'name', 'email'] },
-      { model: User, as: 'receiver', attributes: ['id', 'name', 'email'] },
+      { model: User, as: 'sender', attributes: ['id', 'username', 'useremail'] },
+      { model: User, as: 'receiver', attributes: ['id', 'username', 'useremail'] },
     ],
   });
 };
@@ -32,7 +32,7 @@ export const getUsersWhoMessagedAdmin = async (adminId) => {
     },
     attributes: ['sender_id'],
     group: ['sender_id'],
-    include: [{ model: User, as: 'sender', attributes: ['id', 'name', 'email'] }],
+    include: [{ model: User, as: 'sender', attributes: ['id', 'username', 'useremail'] }],
   });
 
   return users.map(msg => msg.sender);
