@@ -9,10 +9,120 @@ import {
 
 const router = express.Router();
 
+/**
+ * @swagger
+ * /api/categories:
+ *   get:
+ *     summary: Lấy tất cả danh mục
+ *     tags:
+ *       - Category
+ *     responses:
+ *       200:
+ *         description: Danh sách danh mục
+ */
 router.get('/', getAllCategories);
+
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   get:
+ *     summary: Lấy thông tin 1 danh mục theo ID
+ *     tags:
+ *       - Category
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID danh mục
+ *     responses:
+ *       200:
+ *         description: Thông tin danh mục
+ *       404:
+ *         description: Không tìm thấy danh mục
+ */
 router.get('/:id', getCategoryById);
+
+/**
+ * @swagger
+ * /api/categories:
+ *   post:
+ *     summary: Tạo danh mục mới
+ *     tags:
+ *       - Category
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Tạo danh mục thành công
+ *       400:
+ *         description: Dữ liệu không hợp lệ
+ */
 router.post('/', createCategory);
+
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   put:
+ *     summary: Cập nhật danh mục
+ *     tags:
+ *       - Category
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID danh mục
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               name:
+ *                 type: string
+ *               description:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Cập nhật thành công
+ *       404:
+ *         description: Không tìm thấy danh mục
+ */
 router.put('/:id', updateCategory);
+
+/**
+ * @swagger
+ * /api/categories/{id}:
+ *   delete:
+ *     summary: Xoá danh mục
+ *     tags:
+ *       - Category
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *         description: ID danh mục
+ *     responses:
+ *       200:
+ *         description: Xoá thành công
+ *       404:
+ *         description: Không tìm thấy danh mục
+ */
 router.delete('/:id', deleteCategory);
 
 export default router;
