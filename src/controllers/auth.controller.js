@@ -2,7 +2,9 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
 import User from '../models/user.model.js';
+import * as userService from '../services/user.service.js';
 import { sendEmail } from '../utils/mailsender.js';
+import { console } from 'inspector';
 
 dotenv.config();
 
@@ -73,6 +75,10 @@ export const refreshAccessToken = async (req, res) => {
 }
 
 export const logout = async (req, res) => {
+    console.log('Logout request received', req.body);
+    if (!req.body || !req.body.refreshToken) {
+        return res.status(400).json({ message: 'Missing refreshToken in request body' });
+    }
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
@@ -171,7 +177,8 @@ export const forgotPassword = async (req, res) => {
     }
 
     try {
-        const user = await User.findOne({ where: { useremail } });
+        // const user = await User.findOne({ where: { useremail } });
+        const user = await userService.getUserByEmail(useremail);
         if (!user) {
         return res.status(404).json({ message: 'User not found' });
         }
@@ -201,9 +208,9 @@ export const forgotPassword = async (req, res) => {
 }
 
 export const resetPassword = async (req, res) => {
-    const { useremail, OTP, newPassword } = req.body;
-
-    if (!useremail || !OTP || !newPassword) {
+    const { useremail, token, newPassword } = req.body;
+    console.log('Reset Password Request:', req.body);
+    if (!useremail || !token || !newPassword) {
         return res.status(400).json({ message: 'Email, OTP and new password are required' });
     }
 
@@ -212,7 +219,7 @@ export const resetPassword = async (req, res) => {
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
-        if (user.OTP !== OTP || new Date() > user.OTPExpire) {
+        if (user.OTP !== token || new Date() > user.OTPExpire) {
             return res.status(400).json({ message: 'Invalid or expired OTP' });
         }
         const hashedPassword = await bcrypt.hash(newPassword, 10);

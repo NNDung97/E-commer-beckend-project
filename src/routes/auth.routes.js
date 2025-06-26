@@ -18,9 +18,9 @@ const router = express.Router();
  *           schema:
  *             type: object
  *             properties:
- *               email:
+ *               username:
  *                 type: string
- *               password:
+ *               userpassword:
  *                 type: string
  *     responses:
  *       200:
@@ -61,6 +61,15 @@ router.post('/refresh-token', authController.refreshAccessToken);
  *       - Auth
  *     security:
  *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               refreshToken:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Thông tin user
@@ -78,6 +87,15 @@ router.get('/profile', verifyAccessToken, authController.getProfile);
  *       - Auth
  *     security:
  *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               refreshToken:
+ *                 type: string
  *     responses:
  *       200:
  *         description: Đăng xuất thành công
@@ -100,11 +118,11 @@ router.post('/logout', verifyAccessToken, authController.logout);
  *           schema:
  *             type: object
  *             properties:
- *               name:
+ *               username:
  *                 type: string
- *               email:
+ *               useremail:
  *                 type: string
- *               password:
+ *               userpassword:
  *                 type: string
  *     responses:
  *       201:
@@ -113,5 +131,75 @@ router.post('/logout', verifyAccessToken, authController.logout);
  *         description: Dữ liệu không hợp lệ
  */
 router.post('/register', authController.Register);
+
+/**
+ * @swagger
+ * /api/auth/forgot-password:
+ *   post:
+ *     summary: Yêu cầu đặt lại mật khẩu (gửi email chứa liên kết hoặc mã xác thực)
+ *     tags:
+ *       - Auth
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - useremail
+ *             properties:
+ *               useremail:
+ *                 type: string
+ *                 format: email
+ *                 example: user@example.com
+ *     responses:
+ *       200:
+ *         description: Email đặt lại mật khẩu đã được gửi (nếu tồn tại)
+ *       400:
+ *         description: Thiếu thông tin hoặc dữ liệu không hợp lệ
+ *       500:
+ *         description: Lỗi server khi gửi email
+ */
+router.post('/forgot-password', authController.forgotPassword);
+
+/**
+ * @swagger
+ * /api/auth/reset-password:
+ *   post:
+ *     summary: Đặt lại mật khẩu bằng token hoặc mã xác nhận
+ *     tags:
+ *       - Auth
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - token
+ *               - newPassword
+ *             properties:
+ *               useremail:
+ *                 type: string
+ *                 format: email
+ *                 example: user@example.com
+ *               token:
+ *                 type: string
+ *                 description: Token hoặc mã xác thực gửi qua email
+ *                 example: abc123
+ *               newPassword:
+ *                 type: string
+ *                 format: password
+ *                 description: Mật khẩu mới
+ *                 example: NewPassword@123
+ *     responses:
+ *       200:
+ *         description: Mật khẩu đã được đặt lại thành công
+ *       400:
+ *         description: Token không hợp lệ hoặc thiếu dữ liệu
+ *       500:
+ *         description: Lỗi server khi đặt lại mật khẩu
+ */
+router.post('/reset-password', authController.resetPassword);
 
 export default router;
