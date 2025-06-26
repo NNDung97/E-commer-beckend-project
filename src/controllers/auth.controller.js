@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import dotenv from 'dotenv';
 import User from '../models/user.model.js';
+import { sendEmail } from '../utils/mailsender.js';
 
 dotenv.config();
 
@@ -159,5 +160,68 @@ export const Register = async (req, res) => {
         });
     } catch (error) {
         res.status(500).json({ message: 'Error registering user', error: error.message });
+    }
+}
+
+export const forgotPassword = async (req, res) => {
+    const { useremail } = req.body;
+
+    if (!useremail || !useremail.includes('@')) {
+        return res.status(400).json({ message: 'Invalid email' });
+    }
+
+    try {
+        const user = await User.findOne({ where: { useremail } });
+        if (!user) {
+        return res.status(404).json({ message: 'User not found' });
+        }
+
+        const OTP = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
+        const OTPExpire = new Date(Date.now() + 15 * 60 * 1000); // 15 phút
+
+        user.OTP = OTP;
+        user.OTPExpire = OTPExpire;
+        await user.save({ fields: ['OTP', 'OTPExpire'] });
+
+        try {
+        await sendEmail(
+            useremail,
+            'Xác nhận OTP đặt lại mật khẩu',
+            `Mã OTP của bạn là: ${OTP}. Hiệu lực trong 15 phút.`
+        );
+        } catch (emailError) {
+        return res.status(500).json({ message: 'Error sending OTP email', error: emailError.message });
+        }
+
+        // ❌ Không trả OTP ở sản phẩm thật
+        res.status(200).json({ message: 'OTP sent to your email' });
+    } catch (error) {
+        res.status(500).json({ message: 'Error sending OTP', error: error.message });
+    }
+}
+
+export const resetPassword = async (req, res) => {
+    const { useremail, OTP, newPassword } = req.body;
+
+    if (!useremail || !OTP || !newPassword) {
+        return res.status(400).json({ message: 'Email, OTP and new password are required' });
+    }
+
+    try {
+        const user = await User.findOne({ where: { useremail } });
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        if (user.OTP !== OTP || new Date() > user.OTPExpire) {
+            return res.status(400).json({ message: 'Invalid or expired OTP' });
+        }
+        const hashedPassword = await bcrypt.hash(newPassword, 10);
+        user.userpassword = hashedPassword;
+        user.OTP = null;
+        user.OTPExpire = null;
+        await user.save({ fields: ['userpassword', 'OTP', 'OTPExpire'] });
+        res.status(200).json({ message: 'Password reset successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Error resetting password', error: error.message });
     }
 }
