@@ -40,6 +40,11 @@ const User = sequelize.define('User', {
     type: DataTypes.DATE,
     allowNull: true,
   },
+  isVerified: {
+  type: DataTypes.BOOLEAN,
+  allowNull: false,
+  defaultValue: false,
+  },
 }, {
   timestamps: true,
   createdAt: 'created_at',

@@ -134,6 +134,30 @@ router.post('/register', authController.Register);
 
 /**
  * @swagger
+ * /verify-email:
+ *   get:
+ *     summary: Xác minh tài khoản từ token gửi trong email
+ *     tags:
+ *       - Auth
+ *     parameters:
+ *       - in: query
+ *         name: token
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: JWT token được gửi qua email
+ *     responses:
+ *       200:
+ *         description: Xác minh email thành công
+ *       400:
+ *         description: Token không hợp lệ hoặc đã hết hạn
+ *       404:
+ *         description: Không tìm thấy người dùng tương ứng
+ */
+router.get('/verify-email', authController.verifyEmail);
+
+/**
+ * @swagger
  * /api/auth/forgot-password:
  *   post:
  *     summary: Yêu cầu đặt lại mật khẩu (gửi email chứa liên kết hoặc mã xác thực)

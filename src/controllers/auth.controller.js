@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import User from '../models/user.model.js';
 import * as userService from '../services/user.service.js';
 import { sendEmail } from '../utils/mailsender.js';
+import { sendVerificationEmail } from '../utils/sendVerificationEmail.js';
 import { console } from 'inspector';
 
 dotenv.config();
@@ -153,12 +154,22 @@ export const Register = async (req, res) => {
         if (existingUseremail) {
             return res.status(400).json({ message: 'Email already exists' });
         }
+
         const hashedPassword = await bcrypt.hash(userpassword, 10);
         const newUser = await User.create({
             username,
             useremail,
-            userpassword: hashedPassword
+            userpassword: hashedPassword,
+            isVerified: false,
         });
+
+        try{
+            await sendVerificationEmail(newUser);
+        }
+        catch (emailError) {
+            return res.status(500).json({ message: 'Error sending verification email', error: emailError.message });
+        }
+
         res.status(201).json({
             id: newUser.id,
             username: newUser.username,
@@ -168,6 +179,32 @@ export const Register = async (req, res) => {
         res.status(500).json({ message: 'Error registering user', error: error.message });
     }
 }
+
+
+export const verifyEmail = async (req, res) => {
+    const { token } = req.query;
+
+    if (!token) {
+        return res.status(400).json({ message: 'Invalid token' });
+    }
+
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_EMAIL_SECRET);
+        const user = await userService.getUserById(decoded.userId);
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        user.isVerified = true;
+        await user.save();
+
+        res.status(200).json({ message: 'Email verified successfully' });
+    } catch (error) {
+        res.status(500).json({ message: 'Error verifying email', error: error.message });
+    }
+}
+
 
 export const forgotPassword = async (req, res) => {
     const { useremail } = req.body;

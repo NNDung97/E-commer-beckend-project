@@ -1,12 +1,5 @@
 import  nodemailer from 'nodemailer';
-
-const transporter = nodemailer.createTransport({
-  service: 'gmail',
-  auth: {
-    user: process.env.EMAIL_USER, // Your email address
-    pass: process.env.EMAIL_PASS  // Your email password or app password
-  }
-});
+import {transporter} from '../config/nodemailer.js';
 
 export const sendEmail = async (to, subject, text) => {
   try {
