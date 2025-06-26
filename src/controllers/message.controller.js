@@ -18,7 +18,7 @@ export const sendMessage = async (req, res) => {
   }
 };
 
-// Lấy lịch sử chat giữa user và admin
+// Lấy lịch sử tin nhắn giữa user và admin
 export const getChatWithUser = async (req, res) => {
   try {
     const userId = parseInt(req.params.userId);

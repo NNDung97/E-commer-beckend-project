@@ -7,7 +7,7 @@ export const sendMessage = async (senderId, receiverId, content) => {
   return await Message.create({ sender_id: senderId, receiver_id: receiverId, content });
 };
 
-// Lấy lịch sử chat giữa 2 người
+// Lấy lịch sử tin nhắn giữa 2 người
 export const getMessagesBetweenUsers = async (user1Id, user2Id) => {
   return await Message.findAll({
     where: {

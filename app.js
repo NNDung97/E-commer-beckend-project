@@ -2,13 +2,16 @@ import path from 'path';
 import express from 'express';
 import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './src/config/swagger.js'
+// Import Routes
 import productRoutes from './src/routes/product.routes.js';
 import categoryRoutes from './src/routes/category.routes.js';
 import userRouter from './src/routes/user.routes.js';
 import productImageRoutes from './src/routes/productImage.routes.js';
+import productReviewRoutes from './src/routes/productReview.routes.js';
 import authRouter from './src/routes/auth.routes.js';
-import swaggerUi from 'swagger-ui-express';
-import swaggerSpec from './src/config/swagger.js'
+import messageRoutes from './src/routes/message.routes.js';
 
 dotenv.config();
 
@@ -23,7 +26,9 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/users',userRouter)
 app.use('/api/products', productRoutes);
 app.use('/api/product-images', productImageRoutes);
+app.use('/api/product-reviews', productReviewRoutes);
 app.use('/api/categories', categoryRoutes);
+app.use('/api/messages', messageRoutes);
 app.use('/api/auth', authRouter);
 
 // Middleware lỗi 404
