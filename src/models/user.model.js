@@ -11,6 +11,18 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  displayname: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  phonenumber: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  birthday: {
+    type: DataTypes.DATE,
+    allowNull: false,
+  },
   useremail: {
     type: DataTypes.STRING,
     allowNull: false,

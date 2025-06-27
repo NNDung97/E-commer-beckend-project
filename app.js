@@ -14,6 +14,7 @@ import authRouter from './src/routes/auth.routes.js';
 import messageRoutes from './src/routes/message.routes.js';
 import notificationRoutes from './src/routes/notification.routes.js';
 import orderRoutes from './src/routes/order.routes.js';
+import cartRoutes from './src/routes/cart.routes.js';
 
 dotenv.config();
 
@@ -34,6 +35,7 @@ app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/auth', authRouter);
 app.use('/api/orders', orderRoutes);
+app.use('/api/carts', cartRoutes);
 
 // Middleware lỗi 404
 app.use((req, res) => {
