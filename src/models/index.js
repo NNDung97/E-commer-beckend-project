@@ -16,6 +16,10 @@ Product.belongsTo(Category, { foreignKey: 'category_id', as: 'category' });
 Order.hasMany(OrderItem, { foreignKey: 'order_id', as: 'items' });
 OrderItem.belongsTo(Order, { foreignKey: 'order_id', as: 'order' });
 
+// ==== Order - Shipper (User) ====
+User.hasMany(Order, { foreignKey: 'shipper_id', as: 'assignedOrders' });
+Order.belongsTo(User, { foreignKey: 'shipper_id', as: 'shipper' });
+
 // ==== Message - User ====
 User.hasMany(Message, { foreignKey: 'sender_id', as: 'sentMessages' });
 User.hasMany(Message, { foreignKey: 'receiver_id', as: 'receivedMessages' });

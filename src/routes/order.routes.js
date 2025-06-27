@@ -6,6 +6,8 @@ import {
   updateOrderStatus,
   deleteOrder,
   cancelOrderByUser,
+  assignShipper,
+  updateShippingStatus,
 } from '../controllers/order.controller.js';
 import { verifyAccessToken } from '../middlewares/auth.middleware.js';
 import { authorizeRole } from '../middlewares/role.guard.middleware.js';
@@ -16,7 +18,7 @@ const router = express.Router();
  * @swagger
  * tags:
  *   name: Orders
- *   description: API cho quản lý đơn hàng
+ *   description: API quản lý đơn hàng
  */
 
 /**
@@ -33,6 +35,9 @@ const router = express.Router();
  *         application/json:
  *           schema:
  *             type: object
+ *             required:
+ *               - items
+ *               - payment_method
  *             properties:
  *               items:
  *                 type: array
@@ -45,6 +50,12 @@ const router = express.Router();
  *                       type: integer
  *                     price:
  *                       type: number
+ *               payment_method:
+ *                 type: string
+ *                 enum:
+ *                   - cod
+ *                   - online
+ *                 description: 'cod = Thanh toán khi nhận hàng, online = Thanh toán trước'
  *     responses:
  *       201:
  *         description: Đơn hàng đã được tạo
@@ -114,14 +125,21 @@ router.get('/:id', verifyAccessToken, getOrderById);
  *             properties:
  *               status:
  *                 type: string
- *                 enum: [pending, paid, shipped, completed, cancelled]
+ *                 enum:
+ *                   - pending
+ *                   - paid
+ *                   - confirmed
+ *                   - shipped
+ *                   - completed
+ *                   - cancelled
+ *                   - returned
  *     responses:
  *       200:
  *         description: Cập nhật thành công
- *       404:
- *         description: Không tìm thấy đơn hàng
+ *       400:
+ *         description: Dữ liệu không hợp lệ hoặc không tìm thấy
  */
-router.put('/:id/status', verifyAccessToken, authorizeRole('admin'), updateOrderStatus);
+router.put('/:id/status', verifyAccessToken, authorizeRole(['staff', 'admin']), updateOrderStatus);
 
 /**
  * @swagger
@@ -144,6 +162,81 @@ router.put('/:id/status', verifyAccessToken, authorizeRole('admin'), updateOrder
  *         description: Không thể hủy đơn hàng
  */
 router.put('/:id/cancel', verifyAccessToken, cancelOrderByUser);
+
+/**
+ * @swagger
+ * /api/orders/{id}/assign:
+ *   post:
+ *     summary: Staff phân công shipper cho đơn hàng
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - shipper_id
+ *             properties:
+ *               shipper_id:
+ *                 type: integer
+ *     responses:
+ *       200:
+ *         description: Phân công shipper thành công
+ *       400:
+ *         description: Dữ liệu không hợp lệ hoặc shipper không tồn tại
+ */
+router.post('/:id/assign', verifyAccessToken, authorizeRole('staff'), assignShipper);
+
+/**
+ * @swagger
+ * /api/orders/{id}/shipping-status:
+ *   put:
+ *     summary: Shipper cập nhật trạng thái giao hàng
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: integer
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - shipping_status
+ *             properties:
+ *               shipping_status:
+ *                 type: string
+ *                 enum:
+ *                   - unassigned
+ *                   - assigned
+ *                   - picking_up
+ *                   - in_transit
+ *                   - delivered
+ *                   - delivery_failed
+ *                   - returned
+ *                   - incident
+ *     responses:
+ *       200:
+ *         description: Cập nhật trạng thái giao hàng thành công
+ *       400:
+ *         description: Dữ liệu không hợp lệ hoặc không có quyền
+ */
+router.put('/:id/shipping-status', verifyAccessToken, authorizeRole('shipper'), updateShippingStatus);
 
 /**
  * @swagger
