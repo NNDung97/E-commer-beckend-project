@@ -1,6 +1,5 @@
 import { DataTypes } from 'sequelize';
 import sequelize from '../config/database.js';
-import Product from './product.model.js';
 
 const ProductImage = sequelize.define('ProductImage', {
   id: {
@@ -25,8 +24,5 @@ const ProductImage = sequelize.define('ProductImage', {
   timestamps: true,
   underscored: true,
 });
-
-ProductImage.belongsTo(Product, { foreignKey: 'product_id', as: 'product' });
-Product.hasMany(ProductImage, { foreignKey: 'product_id', as: 'images' });
 
 export default ProductImage;

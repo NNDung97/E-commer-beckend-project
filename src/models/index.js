@@ -1,8 +1,50 @@
 import Product from './product.model.js';
 import Category from './category.model.js';
+import Order from './order.model.js';
+import OrderItem from './order_item.model.js';
+import Message from './message.model.js';
+import Notification from './notification.model.js';
+import ProductImage from './productImage.model.js';
+import ProductReview from './productReview.model.js';
+import User from './user.model.js';
 
-// Khóa ngoại: product.category_id → category.id
+// ==== Product - Category ====
 Category.hasMany(Product, { foreignKey: 'category_id' });
-Product.belongsTo(Category, { foreignKey: 'category_id' });
+Product.belongsTo(Category, { foreignKey: 'category_id', as: 'category' });
 
-export { Product, Category };
+// ==== Order - OrderItem ====
+Order.hasMany(OrderItem, { foreignKey: 'order_id', as: 'items' });
+OrderItem.belongsTo(Order, { foreignKey: 'order_id', as: 'order' });
+
+// ==== Message - User ====
+User.hasMany(Message, { foreignKey: 'sender_id', as: 'sentMessages' });
+User.hasMany(Message, { foreignKey: 'receiver_id', as: 'receivedMessages' });
+Message.belongsTo(User, { foreignKey: 'sender_id', as: 'sender' });
+Message.belongsTo(User, { foreignKey: 'receiver_id', as: 'receiver' });
+
+// ==== Notification - User ====
+User.hasMany(Notification, { foreignKey: 'user_id', as: 'notifications' });
+Notification.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+// ==== Product - ProductImage ====
+Product.hasMany(ProductImage, { foreignKey: 'product_id', as: 'images' });
+ProductImage.belongsTo(Product, { foreignKey: 'product_id', as: 'product' });
+
+// ==== Product - ProductReview ====
+Product.hasMany(ProductReview, { foreignKey: 'product_id', as: 'reviews' });
+ProductReview.belongsTo(Product, { foreignKey: 'product_id', as: 'product' });
+
+User.hasMany(ProductReview, { foreignKey: 'user_id', as: 'productReviews' });
+ProductReview.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
+
+export {
+  Product,
+  Category,
+  Order,
+  OrderItem,
+  Message,
+  Notification,
+  ProductImage,
+  ProductReview,
+  User,
+};

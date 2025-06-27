@@ -13,6 +13,7 @@ import productReviewRoutes from './src/routes/productReview.routes.js';
 import authRouter from './src/routes/auth.routes.js';
 import messageRoutes from './src/routes/message.routes.js';
 import notificationRoutes from './src/routes/notification.routes.js';
+import orderRoutes from './src/routes/order.routes.js';
 
 dotenv.config();
 
@@ -32,6 +33,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/auth', authRouter);
+app.use('/api/orders', orderRoutes);
 
 // Middleware lỗi 404
 app.use((req, res) => {
