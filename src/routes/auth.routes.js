@@ -18,7 +18,7 @@ const router = express.Router();
  *           schema:
  *             type: object
  *             properties:
- *               username:
+ *               usernameoremail:
  *                 type: string
  *               userpassword:
  *                 type: string
@@ -29,6 +29,114 @@ const router = express.Router();
  *         description: Sai thông tin đăng nhập
  */
 router.post('/login', authController.login);
+
+/**
+ * @swagger
+ * /api/auth/google-login:
+ *   post:
+ *     summary: Đăng nhập bằng tài khoản Google
+ *     tags:
+ *       - Auth
+ *     description: 
+ *       Nhận `id_token` từ Google và xác thực người dùng. Nếu chưa có tài khoản, hệ thống sẽ tự tạo mới dựa trên email Google.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - idToken
+ *             properties:
+ *               idToken:
+ *                 type: string
+ *                 description: ID token từ Google Sign-In
+ *                 example: eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9...
+ *     responses:
+ *       200:
+ *         description: Đăng nhập Google thành công
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Google login success
+ *                 accessToken:
+ *                   type: string
+ *                 refreshToken:
+ *                   type: string
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                     username:
+ *                       type: string
+ *                     useremail:
+ *                       type: string
+ *       401:
+ *         description: ID token không hợp lệ
+ *       500:
+ *         description: Lỗi khi xử lý đăng nhập
+ */
+router.post('/google-login', authController.googleLogin);
+
+/**
+ * @swagger
+ * /api/auth/facebook-login:
+ *   post:
+ *     summary: Đăng nhập bằng tài khoản Facebook
+ *     tags:
+ *       - Auth
+ *     description: 
+ *       Nhận `access_token` từ Facebook và xác thực người dùng. Nếu chưa có tài khoản, hệ thống sẽ tạo mới bằng thông tin Facebook.
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - accessToken
+ *             properties:
+ *               accessToken:
+ *                 type: string
+ *                 description: Access token từ Facebook Login
+ *                 example: EAAGm0PX4ZCpsBAJHZ...
+ *     responses:
+ *       200:
+ *         description: Đăng nhập Facebook thành công
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: Facebook login success
+ *                 accessToken:
+ *                   type: string
+ *                 refreshToken:
+ *                   type: string
+ *                 user:
+ *                   type: object
+ *                   properties:
+ *                     id:
+ *                       type: integer
+ *                     username:
+ *                       type: string
+ *                     useremail:
+ *                       type: string
+ *       400:
+ *         description: Không thể lấy email từ Facebook
+ *       401:
+ *         description: Facebook token không hợp lệ
+ *       500:
+ *         description: Lỗi khi xử lý đăng nhập
+ */
+router.post('/facebook-login', authController.facebookLogin);
 
 /**
  * @swagger

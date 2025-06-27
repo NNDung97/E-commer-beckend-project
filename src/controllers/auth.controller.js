@@ -6,6 +6,8 @@ import * as userService from '../services/user.service.js';
 import { sendEmail } from '../utils/mailsender.js';
 import { sendVerificationEmail } from '../utils/sendVerificationEmail.js';
 import { console } from 'inspector';
+import { Op } from 'sequelize';
+import { OAuth2Client } from 'google-auth-library';
 
 dotenv.config();
 
@@ -18,10 +20,17 @@ const generateRefreshToken = (user) => {
 }
 
 export const login = async (req, res) => {
-    const { username, userpassword } = req.body;
+    const { usernameoremail, userpassword } = req.body;
 
     try {
-        const user = await User.findOne({ where: { username } });
+        const user = await User.findOne({ where:
+            {
+                [Op.or]: [
+                { username: usernameoremail },
+                { useremail: usernameoremail },
+                ]
+            }
+        });
         if (!user) {
             return res.status(404).json({ message: 'User not found' });
         }
@@ -50,6 +59,92 @@ export const login = async (req, res) => {
         res.status(500).json({ message: 'Error logging in', error: error.message });
     }
 }
+
+const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+export const googleLogin = async (req, res) => {
+  const { idToken } = req.body;
+
+  try {
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+    const payload = ticket.getPayload();
+    const { email, name, sub } = payload;
+
+    let user = await User.findOne({ where: { useremail: email } });
+
+    if (!user) {
+      user = await User.create({
+        username: name,
+        useremail: email,
+        oauthProvider: 'google',
+        oauthId: sub,
+        isVerified: true,
+      });
+    }
+
+    const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
+    const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    res.status(200).json({ message: 'Google login success', accessToken, refreshToken, user });
+  } catch (error) {
+    res.status(401).json({ message: 'Invalid Google token', error: error.message });
+  }
+};
+
+export const facebookLogin = async (req, res) => {
+  const { accessToken } = req.body;
+
+  try {
+    // Gọi Facebook để lấy thông tin người dùng
+    const response = await fetch(
+      `https://graph.facebook.com/me?fields=id,name,email&access_token=${accessToken}`
+    );
+
+    if (!response.ok) {
+      return res.status(401).json({ message: 'Token Facebook không hợp lệ' });
+    }
+
+    const { id, name, email } = await response.json();
+
+    if (!email) {
+      return res.status(400).json({ message: 'Không thể lấy email từ Facebook' });
+    }
+
+    let user = await User.findOne({ where: { useremail: email } });
+
+    if (!user) {
+      user = await User.create({
+        username: name,
+        useremail: email,
+        oauthProvider: 'facebook',
+        oauthId: id,
+        isVerified: true,
+      });
+    }
+
+    const jwtToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
+    const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
+    user.refreshToken = refreshToken;
+    await user.save();
+
+    res.status(200).json({
+      message: 'Facebook login success',
+      accessToken: jwtToken,
+      refreshToken,
+      user,
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Lỗi khi xử lý đăng nhập Facebook', error: error.message });
+  }
+};
+
 
 export const refreshAccessToken = async (req, res) => {
     const { refreshToken } = req.body;

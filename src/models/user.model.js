@@ -45,6 +45,16 @@ const User = sequelize.define('User', {
   allowNull: false,
   defaultValue: false,
   },
+  oauth_id: {
+  type: DataTypes.STRING(225),
+  allowNull: false,
+  defaultValue: 'LOCAL',
+  },
+  oauth_provider: {
+  type: DataTypes.STRING(225),
+  allowNull: false,
+  defaultValue: 'LOCAL',
+  },
 }, {
   timestamps: true,
   createdAt: 'created_at',
