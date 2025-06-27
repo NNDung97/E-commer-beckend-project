@@ -1,5 +1,4 @@
-import Message from '../models/message.model.js';
-import User from '../models/user.model.js';
+import { Message, User } from '../models/index.js';
 import { Op } from 'sequelize';
 
 // Gửi tin nhắn

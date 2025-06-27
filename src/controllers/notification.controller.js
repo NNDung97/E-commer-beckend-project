@@ -1,23 +1,28 @@
 import * as notificationService from '../services/notification.service.js';
 
-// Gửi notification (Chỉ admin)
+/**
+ * Admin gửi notification tới user hoặc role
+ */
 export const sendNotification = async (req, res) => {
   try {
-    if (req.user.role !== 'admin') {
-      return res.status(403).json({ message: 'Chỉ admin được gửi thông báo' });
+    const { userId, role, message } = req.body;
+
+    if (!message || (!userId && !role)) {
+      return res.status(400).json({
+        message: 'Phải truyền ít nhất một trong hai: userId hoặc role, kèm message'
+      });
     }
 
-    const { userId, message } = req.body;
-
-    if (!userId || !message) {
-      return res.status(400).json({ message: 'Thiếu userId hoặc message' });
+    let result;
+    if (userId) {
+      result = await notificationService.sendToUser(userId, message);
+    } else {
+      result = await notificationService.sendToRole(role, message);
     }
 
-    const notif = await notificationService.createNotification(userId, message);
-    res.status(201).json(notif);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Lỗi khi gửi thông báo' });
+    res.status(201).json({ message: 'Đã gửi notification', data: result });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
   }
 };
 

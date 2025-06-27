@@ -1,4 +1,3 @@
-// /src/services/order.service.js
 import { Order, OrderItem, Product, User } from '../models/index.js';
 
 /** Giảm tồn kho theo mỗi item */

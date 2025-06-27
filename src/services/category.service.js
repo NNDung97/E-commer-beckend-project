@@ -1,6 +1,5 @@
 import Category from '../models/category.model.js';
 import slugify from 'slugify';
-import { Op } from 'sequelize';
 
 // Lấy tất cả danh mục
 export const getAllCategories = async () => {
