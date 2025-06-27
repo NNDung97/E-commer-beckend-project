@@ -242,6 +242,12 @@ export const Register = async (req, res) => {
 
     try {
         const existingUsername = await User.findOne({ where: { username } });
+        if(username == "" || username == null || username == undefined){
+            return res.status(400).json({ message: 'username is required' });
+        }
+        if(useremail == "" || useremail == null || useremail == undefined){
+            return res.status(400).json({ message: 'email is required' });
+        }
         if (existingUsername) {
             return res.status(400).json({ message: 'Username already exists' });
         }
@@ -275,6 +281,43 @@ export const Register = async (req, res) => {
     }
 }
 
+export const StaffRegister = async (req, res) => {
+    const { username, useremail, userpassword, userrole } = req.body;
+
+    try {
+        const existingUsername = await User.findOne({ where: { username } });
+        if(username == "" || username == null || username == undefined){
+            return res.status(400).json({ message: 'username is required' });
+        }
+        if(useremail == "" || useremail == null || useremail == undefined){
+            return res.status(400).json({ message: 'useremail is required' });
+        }
+        if (existingUsername) {
+            return res.status(400).json({ message: 'Username already exists' });
+        }
+        const existingUseremail = await User.findOne({ where: { useremail } });
+        if (existingUseremail) {
+            return res.status(400).json({ message: 'Email already exists' });
+        }
+
+        const hashedPassword = await bcrypt.hash(userpassword, 10);
+        const newUser = await User.create({
+            username,
+            useremail,
+            userpassword: hashedPassword,
+            userrole: userrole,
+            isVerified: true,
+        });
+
+        res.status(201).json({
+            id: newUser.id,
+            username: newUser.username,
+            useremail: newUser.useremail
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Error registering user', error: error.message });
+    }
+}
 
 export const verifyEmail = async (req, res) => {
     const { token } = req.query;

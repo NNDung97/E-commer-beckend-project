@@ -1,6 +1,7 @@
 import express from 'express';
 import * as authController from '../controllers/auth.controller.js';
 import { verifyAccessToken } from '../middlewares/auth.middleware.js';
+import { authorizeRole } from '../middlewares/role.guard.middleware.js';
 
 const router = express.Router();
 
@@ -239,6 +240,38 @@ router.post('/logout', verifyAccessToken, authController.logout);
  *         description: Dữ liệu không hợp lệ
  */
 router.post('/register', authController.Register);
+
+/**
+ * @swagger
+ * /api/auth/admin/register:
+ *   post:
+ *     summary: Đăng ký người dùng mới
+ *     tags:
+ *       - Auth
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               username:
+ *                 type: string
+ *               useremail:
+ *                 type: string
+ *               userpassword:
+ *                 type: string
+ *               userrole:
+ *                 type: string
+ *     responses:
+ *       201:
+ *         description: Đăng ký thành công
+ *       400:
+ *         description: Dữ liệu không hợp lệ
+ */
+router.post('/admin/register', verifyAccessToken, authorizeRole('admin'), authController.StaffRegister);
 
 /**
  * @swagger
