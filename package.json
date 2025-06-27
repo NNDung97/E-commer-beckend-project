@@ -20,6 +20,7 @@
   },
   "homepage": "https://github.com/nekokuro245/cheesefamilyshop#readme",
   "dependencies": {
+    "@paypal/checkout-server-sdk": "^1.0.3",
     "bcrypt": "^6.0.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
