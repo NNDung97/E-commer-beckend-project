@@ -8,6 +8,7 @@ import ProductImage from './productImage.model.js';
 import ProductReview from './productReview.model.js';
 import User from './user.model.js';
 import Payment from './payment.model.js';
+import Cart from './cart.model.js';
 
 // ==== Product - Category ====
 Category.hasMany(Product, { foreignKey: 'category_id' });
@@ -46,6 +47,13 @@ ProductReview.belongsTo(User, { foreignKey: 'user_id', as: 'user' });
 Order.hasMany(Payment, { foreignKey: 'order_id', as: 'payments' });
 Payment.belongsTo(Order, { foreignKey: 'order_id', as: 'order' });
 
+// ==== Cart – User / Product ====
+User.hasMany(Cart,    { foreignKey: 'user_id', as: 'carts' });
+Cart.belongsTo(User,  { foreignKey: 'user_id', as: 'user' });
+
+Product.hasMany(Cart, { foreignKey: 'product_id', as: 'cartItems' });
+Cart.belongsTo(Product,{ foreignKey: 'product_id', as: 'product'  });
+
 export {
   Product,
   Category,
@@ -56,5 +64,6 @@ export {
   ProductImage,
   ProductReview,
   User,
-  Payment
+  Payment,
+  Cart
 };

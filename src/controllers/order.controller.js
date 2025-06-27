@@ -1,4 +1,5 @@
 import * as orderService from '../services/order.service.js';
+import * as cartService  from '../services/cart.service.js';
 
 const VALID_PAYMENT_METHODS = ['cod', 'online'];
 
@@ -27,6 +28,42 @@ export const createOrder = async (req, res) => {
     res.status(201).json(newOrder);
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+/**
+ * Tạo đơn hàng từ giỏ hàng của user
+ */
+export const createOrderFromCart = async (req, res) => {
+  try {
+    const userId = req.user.id;
+
+    // 1) Lấy toàn bộ mục trong cart của user
+    const cartItems = await cartService.getCartByUser(userId);
+    if (cartItems.length === 0) {
+      return res.status(400).json({ message: 'Giỏ hàng của bạn đang trống' });
+    }
+
+    // 2) Chuyển thành định dạng items cho orderService
+    const items = cartItems.map(ci => ({
+      product_id: ci.product_id,
+      quantity:   ci.quantity,
+      price:      ci.product.price,
+    }));
+
+    // 3) Lấy phương thức thanh toán (mặc định 'cod')
+    const paymentMethod = req.body.payment_method || 'cod';
+
+    // 4) Tạo order
+    const newOrder = await orderService.createOrder(userId, items, paymentMethod);
+
+    // 5) Xóa sạch cart sau khi tạo order
+    await cartService.clearCart(userId);
+
+    // 6) Trả về order mới
+    res.status(201).json(newOrder);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
 };
 

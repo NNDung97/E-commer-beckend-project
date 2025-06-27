@@ -18,25 +18,19 @@ const Cart = sequelize.define('Cart', {
   quantity: {
     type: DataTypes.INTEGER,
     allowNull: false,
+    defaultValue: 1,
   },
   status: {
     type: DataTypes.STRING,
     allowNull: false,
     defaultValue: 'active',
   },
-  created_at: {
-    type: DataTypes.DATE,
-    allowNull: false,
-  },
-  updated_at: {
-    type: DataTypes.DATE,
-    allowNull: false,
-    defaultValue: DataTypes.NOW,
-  },
 }, {
+  tableName: 'cart',
   timestamps: true,
+  underscored: true,
   createdAt: 'created_at',
-  updatedAt: false
+  updatedAt: 'updated_at',
 });
 
 export default Cart;

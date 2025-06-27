@@ -1,52 +1,84 @@
 import * as cartService from '../services/cart.service.js';
 
-export const createCart = async (req, res) => {
+/**
+ * Lấy toàn bộ mục trong giỏ hàng của user
+ */
+export const getCart = async (req, res) => {
   try {
-    const cartData = req.body;
-    const cart = await cartService.createCart(cartData);
-    res.status(201).json(cart);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    const userId = req.user.id;
+    const items = await cartService.getCartByUser(userId);
+    res.json(items);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
   }
-}
+};
 
-export const getCartByUserId = async (req, res) => {
+/**
+ * Thêm sản phẩm vào giỏ hàng
+ */
+export const addCartItem = async (req, res) => {
   try {
-    const userId = req.params.userId;
-    const cart = await cartService.getCartByUserId(userId);
-    res.status(200).json(cart);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-}
+    const userId = req.user.id;
+    const { product_id, quantity = 1 } = req.body;
 
-export const updateCart = async (req, res) => {
-  try {
-    const cartId = req.params.cartId;
-    const updateData = req.body;
-    const cart = await cartService.updateCart(cartId, updateData);
-    res.status(200).json(cart);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-}
+    if (!product_id) {
+      return res.status(400).json({ message: 'product_id là bắt buộc' });
+    }
+    if (quantity <= 0) {
+      return res.status(400).json({ message: 'quantity phải lớn hơn 0' });
+    }
 
-export const deleteCart = async (req, res) => {
-  try {
-    const cartId = req.params.cartId;
-    const result = await cartService.deleteCart(cartId);
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    const item = await cartService.addToCart(userId, product_id, quantity);
+    res.status(201).json(item);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
   }
-}
+};
 
-export const clearCartByUserId = async (req, res) => {
+/**
+ * Cập nhật số lượng mục giỏ hàng
+ */
+export const updateCartItem = async (req, res) => {
   try {
-    const userId = req.params.userId;
-    const result = await cartService.clearCartByUserId(userId);
-    res.status(200).json(result);
-  } catch (error) {
-    res.status(500).json({ message: error.message });
+    const userId = req.user.id;
+    const cartId = req.params.id;
+    const { quantity } = req.body;
+
+    if (quantity <= 0) {
+      return res.status(400).json({ message: 'quantity phải lớn hơn 0' });
+    }
+
+    const item = await cartService.updateCartItem(cartId, userId, quantity);
+    res.json(item);
+  } catch (err) {
+    res.status(400).json({ message: err.message });
   }
-}
+};
+
+/**
+ * Xóa một mục khỏi giỏ hàng
+ */
+export const removeCartItem = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const cartId = req.params.id;
+
+    await cartService.removeCartItem(cartId, userId);
+    res.json({ message: 'Đã xóa mục giỏ hàng' });
+  } catch (err) {
+    res.status(400).json({ message: err.message });
+  }
+};
+
+/**
+ * Xóa toàn bộ giỏ hàng của user
+ */
+export const clearUserCart = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    await cartService.clearCart(userId);
+    res.json({ message: 'Đã xóa toàn bộ giỏ hàng' });
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+};

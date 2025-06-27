@@ -1,6 +1,7 @@
 import express from 'express';
 import {
   createOrder,
+  createOrderFromCart,
   getAllOrders,
   getOrderById,
   updateOrderStatus,
@@ -25,7 +26,7 @@ const router = express.Router();
  * @swagger
  * /api/orders:
  *   post:
- *     summary: Tạo mới một đơn hàng (yêu cầu đăng nhập)
+ *     summary: Tạo mới một đơn hàng (OLD yêu cầu đăng nhập)
  *     tags: [Orders]
  *     security:
  *       - bearerAuth: []
@@ -63,6 +64,38 @@ const router = express.Router();
  *         description: Dữ liệu không hợp lệ
  */
 router.post('/', verifyAccessToken, createOrder);
+
+// **MỚI** Tạo order từ giỏ hàng
+/**
+ * @swagger
+ * /api/orders/from-cart:
+ *   post:
+ *     summary: Tạo đơn hàng từ giỏ hàng của user (NEW yêu cầu đăng nhập)
+ *     tags: [Orders]
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               payment_method:
+ *                 type: string
+ *                 enum: [cod, online]
+ *                 description: Phương thức thanh toán (mặc định cod)
+ *             example:
+ *               payment_method: cod
+ *     responses:
+ *       201:
+ *         description: Order đã được tạo thành công
+ *       400:
+ *         description: Giỏ hàng trống hoặc dữ liệu không hợp lệ
+ *       500:
+ *         description: Lỗi server
+ */
+router.post('/from-cart', verifyAccessToken, createOrderFromCart);
 
 /**
  * @swagger
