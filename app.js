@@ -4,6 +4,7 @@ import dotenv from 'dotenv';
 import cookieParser from 'cookie-parser';
 import swaggerUi from 'swagger-ui-express';
 import swaggerSpec from './src/config/swagger.js';
+import cors from 'cors';
 // Import Routes
 import productRoutes from './src/routes/product.routes.js';
 import categoryRoutes from './src/routes/category.routes.js';
@@ -25,6 +26,10 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
+app.use(cors({
+  origin: 'http://localhost:5173',  // port của Vite/Vue dev server
+  credentials: true,
+}));
 
 // Static uploads
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
