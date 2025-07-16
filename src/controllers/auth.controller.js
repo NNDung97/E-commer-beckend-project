@@ -52,7 +52,8 @@ export const login = async (req, res) => {
                 id: user.id,
                 username: user.username,
                 useremail: user.useremail,
-                userrole: user.userrole
+                userrole: user.userrole,
+                displayname: user.displayname,
             }
         });
     } catch (error) {
