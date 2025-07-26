@@ -28,6 +28,14 @@ const User = sequelize.define('User', {
     allowNull: false,
     unique: true,
   },
+  gender: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  address: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
   userpassword: {
     type: DataTypes.STRING,
     allowNull: false,

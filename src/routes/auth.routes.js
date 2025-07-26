@@ -170,20 +170,26 @@ router.post('/refresh-token', authController.refreshAccessToken);
  *       - Auth
  *     security:
  *       - bearerAuth: []
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               refreshToken:
- *                 type: string
  *     responses:
  *       200:
  *         description: Thông tin user
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 id:
+ *                   type: integer
+ *                 username:
+ *                   type: string
+ *                 useremail:
+ *                   type: string
+ *                 userrole:
+ *                   type: string
  *       401:
  *         description: Chưa đăng nhập hoặc token hết hạn
+ *       404:
+ *         description: Không tìm thấy user
  */
 router.get('/profile', verifyAccessToken, authController.getProfile);
 

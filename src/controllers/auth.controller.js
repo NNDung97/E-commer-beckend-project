@@ -206,8 +206,13 @@ export const getProfile = async (req, res) => {
         res.status(200).json({
             id: user.id,
             username: user.username,
+            userdisplayname: user.displayname,
             useremail: user.useremail,
-            userrole: user.userrole
+            userbirthday: user.birthday,
+            userphonenumber: user.phonenumber,
+            userrole: user.userrole,
+            usergender: user.gender,
+            useraddress: user.address
         });
     } catch (error) {
         res.status(500).json({ message: 'Error fetching profile', error: error.message });
