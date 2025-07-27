@@ -17,11 +17,11 @@ const User = sequelize.define('User', {
   },
   phonenumber: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
   },
   birthday: {
     type: DataTypes.DATE,
-    allowNull: false,
+    allowNull: true,
   },
   useremail: {
     type: DataTypes.STRING,
@@ -30,11 +30,11 @@ const User = sequelize.define('User', {
   },
   gender: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
   },
   address: {
     type: DataTypes.STRING,
-    allowNull: false,
+    allowNull: true,
   },
   userpassword: {
     type: DataTypes.STRING,

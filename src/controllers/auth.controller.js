@@ -262,9 +262,11 @@ export const Register = async (req, res) => {
             return res.status(400).json({ message: 'Email already exists' });
         }
 
+        const displayname = username
         const hashedPassword = await bcrypt.hash(userpassword, 10);
         const newUser = await User.create({
             username,
+            displayname,
             useremail,
             userpassword: hashedPassword,
             isVerified: false,
@@ -342,13 +344,23 @@ export const verifyEmail = async (req, res) => {
 
         user.isVerified = true;
         await user.save();
-
-        res.status(200).json({ message: 'Email verified successfully' });
+        const accessToken = jwt.sign(
+        {
+            id: user.id,
+            email: user.useremail,
+            username: user.username,
+            role: user.userrole
+        },
+        process.env.JWT_ACCESS_SECRET,
+        { expiresIn: '1h' }
+        );
+        const redirectURL = `${process.env.FRONTEND_URL}/verify-success?token=${accessToken}`;
+        res.redirect(redirectURL);
+        // res.status(200).json({ message: 'Email verified successfully' });
     } catch (error) {
         res.status(500).json({ message: 'Error verifying email', error: error.message });
     }
 }
-
 
 export const forgotPassword = async (req, res) => {
     const { useremail } = req.body;
