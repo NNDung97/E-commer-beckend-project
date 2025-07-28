@@ -17,6 +17,7 @@ import notificationRoutes from './src/routes/notification.routes.js';
 import orderRoutes from './src/routes/order.routes.js';
 import cartRoutes from './src/routes/cart.routes.js';
 import paymentRoutes from './src/routes/payment.routes.js';
+import slideRoutes from './src/routes/slide.routes.js';
 
 dotenv.config();
 
@@ -49,6 +50,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/orders', orderRoutes);
 app.use('/api/carts', cartRoutes);
 app.use('/api/payments', paymentRoutes);
+app.use('/api/slides', slideRoutes);
 
 // 404 handler
 app.use((req, res) => {
