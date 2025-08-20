@@ -1,7 +1,6 @@
 export const authorizeRole = (roles) => {
     return (req, res, next) => {
         const userRole = req.user.userrole; // Assuming user info is attached to req.user by auth middleware
-
         if (!userRole) {
             return res.status(403).json({ message: 'User role not found' });
         }

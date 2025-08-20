@@ -10,6 +10,9 @@ const Slide = sequelize.define('Slide', {
   title: {
     type: DataTypes.STRING,
   },
+  description: {
+    type: DataTypes.STRING,
+  },
   image_url: {
     type: DataTypes.STRING,
     allowNull: false,

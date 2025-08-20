@@ -254,8 +254,6 @@ router.post('/register', authController.Register);
  *     summary: Đăng ký người dùng mới
  *     tags:
  *       - Auth
- *     security:
- *       - bearerAuth: []
  *     requestBody:
  *       required: true
  *       content:
@@ -277,7 +275,8 @@ router.post('/register', authController.Register);
  *       400:
  *         description: Dữ liệu không hợp lệ
  */
-router.post('/admin/register', verifyAccessToken, authorizeRole('admin'), authController.StaffRegister);
+// router.post('/admin/register', verifyAccessToken, authorizeRole('admin'), authController.StaffRegister);
+router.post('/admin/register', authController.StaffRegister);
 
 /**
  * @swagger

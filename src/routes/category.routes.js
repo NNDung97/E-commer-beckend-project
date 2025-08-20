@@ -6,6 +6,9 @@ import {
   updateCategory,
   deleteCategory
 } from '../controllers/category.controller.js';
+import { verifyAccessToken } from '../middlewares/auth.middleware.js';
+import { authorizeRole } from '../middlewares/role.guard.middleware.js';
+import upload from '../middlewares/uploadslide.middleware.js';
 
 const router = express.Router();
 
@@ -54,7 +57,7 @@ router.get('/:id', getCategoryById);
  *     requestBody:
  *       required: true
  *       content:
- *         application/json:
+ *         multipart/form-data:
  *           schema:
  *             type: object
  *             properties:
@@ -62,13 +65,20 @@ router.get('/:id', getCategoryById);
  *                 type: string
  *               description:
  *                 type: string
+ *               image:
+ *                 type: string
+ *                 format: binary
  *     responses:
  *       201:
  *         description: Tạo danh mục thành công
  *       400:
  *         description: Dữ liệu không hợp lệ
  */
-router.post('/', createCategory);
+// router.post('/:categories',upload.single('image'), createCategory);
+router.post('/', (req, res, next) => {
+  req.params.folder = 'categories';
+  next();
+}, upload.single('image'), createCategory);
 
 /**
  * @swagger
@@ -101,6 +111,7 @@ router.post('/', createCategory);
  *       404:
  *         description: Không tìm thấy danh mục
  */
+// router.put('/:id',upload.single('image'),verifyAccessToken, authorizeRole('admin'), updateCategory);
 router.put('/:id', updateCategory);
 
 /**
@@ -123,6 +134,6 @@ router.put('/:id', updateCategory);
  *       404:
  *         description: Không tìm thấy danh mục
  */
-router.delete('/:id', deleteCategory);
+router.delete('/:id',verifyAccessToken, authorizeRole('admin'), deleteCategory);
 
 export default router;

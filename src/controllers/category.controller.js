@@ -22,7 +22,15 @@ export const getCategoryById = async (req, res) => {
 
 export const createCategory = async (req, res) => {
   try {
-    const category = await categoryService.createCategory(req.body);
+    const url = `/uploads/categories/${req.file.filename}`;
+    const cate_data = {
+      name: req.body.name,
+      slug: req.body.slug,
+      image_url: req.file.image_url,
+      image_link: url,
+      description: req.body.description
+    };
+    const category = await categoryService.createCategory(cate_data);
     res.status(201).json(category);
   } catch (error) {
     res.status(500).json({ message: 'Lỗi khi tạo danh mục' });

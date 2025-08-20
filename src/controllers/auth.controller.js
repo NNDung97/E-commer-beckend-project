@@ -52,6 +52,10 @@ export const login = async (req, res) => {
                 id: user.id,
                 username: user.username,
                 useremail: user.useremail,
+                phonenumber: user.phonenumber,
+                address: user.address,
+                birthday: user.birthday,
+                gender: user.gender,
                 userrole: user.userrole,
                 displayname: user.displayname,
             }
@@ -206,13 +210,13 @@ export const getProfile = async (req, res) => {
         res.status(200).json({
             id: user.id,
             username: user.username,
-            userdisplayname: user.displayname,
+            displayname: user.displayname,
             useremail: user.useremail,
-            userbirthday: user.birthday,
-            userphonenumber: user.phonenumber,
+            birthday: user.birthday,
+            phonenumber: user.phonenumber,
             userrole: user.userrole,
-            usergender: user.gender,
-            useraddress: user.address
+            gender: user.gender,
+            address: user.address
         });
     } catch (error) {
         res.status(500).json({ message: 'Error fetching profile', error: error.message });

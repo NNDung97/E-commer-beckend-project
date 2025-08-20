@@ -20,7 +20,7 @@ const User = sequelize.define('User', {
     allowNull: true,
   },
   birthday: {
-    type: DataTypes.DATE,
+    type: DataTypes.DATEONLY,
     allowNull: true,
   },
   useremail: {

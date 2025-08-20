@@ -33,6 +33,9 @@ export const verifyAccessToken = (req, res, next) => {
         req.user = decoded; // Attach user info to request object
         next();
     } catch (error) {
+        if (error.name === 'TokenExpiredError') {
+            return res.status(401).json({ message: 'Token expired' }); // <-- Phân biệt rõ
+        }
         return res.status(403).json({ message: 'Invalid access token' });
     }
 }
