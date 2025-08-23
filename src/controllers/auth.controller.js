@@ -8,6 +8,7 @@ import { sendVerificationEmail } from '../utils/sendVerificationEmail.js';
 import { console } from 'inspector';
 import { Op } from 'sequelize';
 import { OAuth2Client } from 'google-auth-library';
+import { log } from 'console';
 
 dotenv.config();
 
@@ -108,6 +109,7 @@ export const googleLogin = async (req, res) => {
         user: {
             id: user.id,
             username: user.username,
+            displayname: name,
             useremail: user.useremail,
             phonenumber: user.phonenumber,
             address: user.address,
@@ -122,12 +124,12 @@ export const googleLogin = async (req, res) => {
 };
 
 export const facebookLogin = async (req, res) => {
-  const { accessToken } = req.body;
-
+  const { FBaccessToken } = req.body;
+    log('Facebook Access Token:', FBaccessToken);
   try {
     // Gọi Facebook để lấy thông tin người dùng
     const response = await fetch(
-      `https://graph.facebook.com/me?fields=id,name,email&access_token=${accessToken}`
+      `https://graph.facebook.com/me?fields=id,name,email,picture&access_token=${FBaccessToken}`
     );
 
     if (!response.ok) {
@@ -135,6 +137,8 @@ export const facebookLogin = async (req, res) => {
     }
 
     const { id, name, email } = await response.json();
+    const hashedPassword = await bcrypt.hash('facebookOAuth2ClientPassword', 10);
+    console.log('Facebook user info:', { id, name, email });
 
     if (!email) {
       return res.status(400).json({ message: 'Không thể lấy email từ Facebook' });
@@ -145,30 +149,45 @@ export const facebookLogin = async (req, res) => {
     if (!user) {
       user = await User.create({
         username: name,
+        displayname: name,
         useremail: email,
-        oauthProvider: 'facebook',
-        oauthId: id,
+        userpassword: hashedPassword,
+        oauth_provider: 'facebook',
+        oauth_id: id,
+        refreshtoken: '',
         isVerified: true,
       });
     }
 
-    const jwtToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
-    const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+    // const jwtToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
+    // const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
 
-    user.refreshToken = refreshToken;
-    await user.save();
+    user.refreshtoken = refreshToken;
+    await user.save({ fields: ['refreshtoken'] });
 
     res.status(200).json({
       message: 'Facebook login success',
-      accessToken: jwtToken,
+      accessToken,
       refreshToken,
-      user,
+      user: {
+            id: user.id,
+            username: user.username,
+            displayname: name,
+            useremail: user.useremail,
+            phonenumber: user.phonenumber,
+            address: user.address,
+            birthday: user.birthday,
+            gender: user.gender,
+            userrole: user.userrole,
+            displayname: user.displayname,
+        }
     });
   } catch (error) {
     res.status(500).json({ message: 'Lỗi khi xử lý đăng nhập Facebook', error: error.message });
   }
 };
-
 
 export const refreshAccessToken = async (req, res) => {
     const { refreshToken } = req.body;
