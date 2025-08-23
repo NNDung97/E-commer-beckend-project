@@ -46,7 +46,11 @@ const router = express.Router();
 *        description: Lỗi server
 *
  */
-router.post('/upload/:folder', upload.single('image'),verifyAccessToken, authorizeRole('admin'), uploadSlide);
+// router.post('/upload/:folder', upload.single('image'),verifyAccessToken, authorizeRole('admin'), uploadSlide);
+router.post('/upload', (req, res, next) => {
+  req.params.folder = 'slides';
+  next();
+}, upload.single('image'), uploadSlide);
 
 /**
  * @swagger

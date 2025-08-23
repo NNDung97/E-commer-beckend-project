@@ -112,7 +112,10 @@ router.post('/', (req, res, next) => {
  *         description: Không tìm thấy danh mục
  */
 // router.put('/:id',upload.single('image'),verifyAccessToken, authorizeRole('admin'), updateCategory);
-router.put('/:id', updateCategory);
+router.put('/:id',(req, res, next) => {
+  req.params.folder = 'categories';
+  next();
+}, upload.single('image'), updateCategory);
 
 /**
  * @swagger

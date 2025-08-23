@@ -1,4 +1,6 @@
 import * as categoryService from '../services/category.service.js';
+import fs from 'fs';
+import path from 'path';
 
 export const getAllCategories = async (req, res) => {
   try {
@@ -22,12 +24,17 @@ export const getCategoryById = async (req, res) => {
 
 export const createCategory = async (req, res) => {
   try {
+    console.log("check file",req.body);
+
+    if (!req.file) {
+      return res.status(400).json({ message: 'Chưa chọn file' });
+    }
+
     const url = `/uploads/categories/${req.file.filename}`;
     const cate_data = {
       name: req.body.name,
-      slug: req.body.slug,
-      image_url: req.file.image_url,
-      image_link: url,
+      image_url: req.file.filename,
+      image_link: req.file.image_url,
       description: req.body.description
     };
     const category = await categoryService.createCategory(cate_data);
@@ -39,10 +46,34 @@ export const createCategory = async (req, res) => {
 
 export const updateCategory = async (req, res) => {
   try {
-    const updated = await categoryService.updateCategory(req.params.id, req.body);
+    const { id } = req.params;
+    const cate_data = {
+      name: req.body.name,
+      description: req.body.description
+    };
+    // Nếu có file mới, cập nhật ảnh và xóa ảnh cũ
+    if (req.file) {
+      // Lấy ảnh cũ để xóa file ảnh cũ
+      const oldimage = await categoryService.getCategoryById(id);
+      if (oldimage && oldimage.image_url) {
+        const oldFilePath = path.resolve('uploads', 'categories', oldimage.image_url);
+        fs.unlink(oldFilePath, (err) => {
+          if (err) console.error('Xóa file cũ thất bại:', err.message);
+        });
+      }
+      cate_data.image_url = req.file.filename;
+      cate_data.image_link = `/uploads/categories/${req.file.filename}`;
+    }
+    const updated = await categoryService.updateCategory(id, cate_data);
     if (!updated) return res.status(404).json({ message: 'Không tìm thấy danh mục' });
     res.json(updated);
   } catch (error) {
+    if (req.file) {
+      const filePath = path.join('uploads', 'categories', req.file.filename);
+      fs.unlink(filePath, (err) => {
+        if (err) console.error('Xóa file thất bại:', err);
+      });
+    }
     res.status(500).json({ message: 'Lỗi khi cập nhật danh mục' });
   }
 };

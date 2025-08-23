@@ -77,6 +77,7 @@ export const googleLogin = async (req, res) => {
     });
     const payload = ticket.getPayload();
     const { email, name, sub } = payload;
+    const hashedPassword = await bcrypt.hash('googleOAuth2ClientPassword', 10);
 
     let user = await User.findOne({ where: { useremail: email } });
 
@@ -84,19 +85,37 @@ export const googleLogin = async (req, res) => {
       user = await User.create({
         username: name,
         useremail: email,
+        displayname: name,
+        userpassword: hashedPassword, // No password for OAuth users
         oauthProvider: 'google',
+        refreshToken: '',
         oauthId: sub,
         isVerified: true,
       });
     }
 
-    const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
-    const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+    // const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
+    // const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+    const accessToken = generateAccessToken(user);
+    const refreshToken = generateRefreshToken(user);
 
-    user.refreshToken = refreshToken;
-    await user.save();
+    user.refreshtoken = refreshToken;
+    await user.save({ fields: ['refreshtoken'] });
 
-    res.status(200).json({ message: 'Google login success', accessToken, refreshToken, user });
+    res.status(200).json({
+        accessToken,
+        refreshToken,
+        user: {
+            id: user.id,
+            username: user.username,
+            useremail: user.useremail,
+            phonenumber: user.phonenumber,
+            address: user.address,
+            birthday: user.birthday,
+            gender: user.gender,
+            userrole: user.userrole,
+            displayname: user.displayname,
+        } });
   } catch (error) {
     res.status(401).json({ message: 'Invalid Google token', error: error.message });
   }
