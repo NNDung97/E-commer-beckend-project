@@ -372,4 +372,33 @@ router.post('/forgot-password', authController.forgotPassword);
  */
 router.post('/reset-password', authController.resetPassword);
 
+/**
+ * @swagger
+ * /api/auth/verify-OTP:
+ *   post:
+ *     summary: Xác minh mã OTP
+ *     tags:
+ *       - Auth
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               useremail:
+ *                 type: string
+ *                 format: email
+ *               token:
+ *                 type: string
+ *     responses:
+ *       200:
+ *         description: Xác minh OTP thành công
+ *       400:
+ *         description: OTP không hợp lệ hoặc đã hết hạn
+ *       404:
+ *         description: Không tìm thấy người dùng tương ứng
+ */
+router.post('/verify-OTP', authController.verifyOTP);
+
 export default router;

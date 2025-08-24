@@ -78,7 +78,7 @@ export const googleLogin = async (req, res) => {
     });
     const payload = ticket.getPayload();
     const { email, name, sub } = payload;
-    const hashedPassword = await bcrypt.hash('googleOAuth2ClientPassword', 10);
+    const hashedPassword = userpassword
 
     let user = await User.findOne({ where: { useremail: email } });
 
@@ -88,15 +88,13 @@ export const googleLogin = async (req, res) => {
         useremail: email,
         displayname: name,
         userpassword: hashedPassword, // No password for OAuth users
-        oauthProvider: 'google',
+        oauth_provider: 'google',
+        oauth_id: sub,
         refreshToken: '',
-        oauthId: sub,
         isVerified: true,
       });
     }
 
-    // const accessToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
-    // const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
 
@@ -125,7 +123,6 @@ export const googleLogin = async (req, res) => {
 
 export const facebookLogin = async (req, res) => {
   const { FBaccessToken } = req.body;
-    log('Facebook Access Token:', FBaccessToken);
   try {
     // Gọi Facebook để lấy thông tin người dùng
     const response = await fetch(
@@ -138,7 +135,6 @@ export const facebookLogin = async (req, res) => {
 
     const { id, name, email } = await response.json();
     const hashedPassword = await bcrypt.hash('facebookOAuth2ClientPassword', 10);
-    console.log('Facebook user info:', { id, name, email });
 
     if (!email) {
       return res.status(400).json({ message: 'Không thể lấy email từ Facebook' });
@@ -159,8 +155,6 @@ export const facebookLogin = async (req, res) => {
       });
     }
 
-    // const jwtToken = jwt.sign({ userId: user.id }, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
-    // const refreshToken = jwt.sign({ userId: user.id }, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
 
@@ -404,12 +398,42 @@ export const verifyEmail = async (req, res) => {
     }
 }
 
+export const verifyOTP = async (req, res) => {
+    const { useremail, token } = req.body;
+
+    if (!useremail || !token) {
+        return res.status(400).json({ message: 'Email and OTP are required' });
+    }
+
+    try {
+        const user = await User.findOne({ where: { useremail } });
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        if (user.OTP !== token || new Date() > user.OTPExpire) {
+            return res.status(400).json({ message: 'Invalid or expired OTP' });
+        }
+
+        // Tạo resetToken JWT (chỉ có hiệu lực 15 phút)
+        const resetToken = jwt.sign(
+            { userId: user.id, purpose: "reset_password" },
+            process.env.JWT_EMAIL_SECRET,
+            { expiresIn: "15m" }
+        );
+
+        res.status(200).json({
+            message: 'OTP verified successfully',
+            resetToken,
+            expiresIn: 900 // 15 phút (giây)
+         });
+    } catch (error) {
+        res.status(500).json({ message: 'Error verifying OTP', error: error.message });
+    }
+}
+
 export const forgotPassword = async (req, res) => {
     const { useremail } = req.body;
-
-    if (!useremail || !useremail.includes('@')) {
-        return res.status(400).json({ message: 'Invalid email' });
-    }
 
     try {
         // const user = await User.findOne({ where: { useremail } });
@@ -419,7 +443,7 @@ export const forgotPassword = async (req, res) => {
         }
 
         const OTP = Math.floor(Math.random() * 1000000).toString().padStart(6, '0');
-        const OTPExpire = new Date(Date.now() + 15 * 60 * 1000); // 15 phút
+        const OTPExpire = new Date(Date.now() + 1.5 * 60 * 1000); // 90s
 
         user.OTP = OTP;
         user.OTPExpire = OTPExpire;
@@ -429,13 +453,12 @@ export const forgotPassword = async (req, res) => {
         await sendEmail(
             useremail,
             'Xác nhận OTP đặt lại mật khẩu',
-            `Mã OTP của bạn là: ${OTP}. Hiệu lực trong 15 phút.`
+            `Mã OTP của bạn là: ${OTP}. Hiệu lực trong 5 phút.`
         );
         } catch (emailError) {
         return res.status(500).json({ message: 'Error sending OTP email', error: emailError.message });
         }
 
-        // ❌ Không trả OTP ở sản phẩm thật
         res.status(200).json({ message: 'OTP sent to your email' });
     } catch (error) {
         res.status(500).json({ message: 'Error sending OTP', error: error.message });
@@ -443,27 +466,26 @@ export const forgotPassword = async (req, res) => {
 }
 
 export const resetPassword = async (req, res) => {
-    const { useremail, token, newPassword } = req.body;
-    console.log('Reset Password Request:', req.body);
-    if (!useremail || !token || !newPassword) {
-        return res.status(400).json({ message: 'Email, OTP and new password are required' });
+  const { resetToken, newPassword } = req.body;
+
+  try {
+    const payload = jwt.verify(resetToken, process.env.JWT_EMAIL_SECRET);
+
+    if (payload.purpose !== "reset_password") {
+      return res.status(400).json({ message: "Token không hợp lệ." });
     }
 
-    try {
-        const user = await User.findOne({ where: { useremail } });
-        if (!user) {
-            return res.status(404).json({ message: 'User not found' });
-        }
-        if (user.OTP !== token || new Date() > user.OTPExpire) {
-            return res.status(400).json({ message: 'Invalid or expired OTP' });
-        }
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-        user.userpassword = hashedPassword;
-        user.OTP = null;
-        user.OTPExpire = null;
-        await user.save({ fields: ['userpassword', 'OTP', 'OTPExpire'] });
-        res.status(200).json({ message: 'Password reset successfully' });
-    } catch (error) {
-        res.status(500).json({ message: 'Error resetting password', error: error.message });
+    const user = await User.findByPk(payload.userId);
+    if (!user) {
+      return res.status(404).json({ message: "Người dùng không tồn tại." });
     }
+
+    // TODO: hash password trước khi lưu (dùng bcrypt)
+    user.userpassword = await bcrypt.hash(newPassword, 10);
+    await user.save();
+
+    return res.status(200).json({ message: "Đặt lại mật khẩu thành công." });
+  } catch (err) {
+    return res.status(401).json({ message: "Token không hợp lệ hoặc đã hết hạn." });
+  }
 }
