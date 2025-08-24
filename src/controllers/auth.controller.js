@@ -78,7 +78,7 @@ export const googleLogin = async (req, res) => {
     });
     const payload = ticket.getPayload();
     const { email, name, sub } = payload;
-    const hashedPassword = userpassword
+    const hashedPassword = await bcrypt.hash('googleOAuth2ClientPassword', 10);
 
     let user = await User.findOne({ where: { useremail: email } });
 
