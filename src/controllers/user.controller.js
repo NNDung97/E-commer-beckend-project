@@ -1,4 +1,6 @@
 import * as userService from '../services/user.service.js';
+import fs from 'fs';
+import path from 'path';
 
 export const getAllUsers = async (req, res) => {
   try {
@@ -40,10 +42,26 @@ export const createUser = async (req, res) => {
 }
 
 export const updateUser = async (req, res) => {
-  const userId = req.params.id;
-  const userData = req.body;
   try {
+    const userId = req.params.id;
+    const userData = req.body;
+    console.log("check file",req.file);
+    
+    if (req.file) {
+          // Lấy ảnh cũ để xóa file ảnh cũ
+          const oldimage = await userService.getUserById(userId);
+          if (oldimage && oldimage.avatar_url) {
+            const filename = path.basename(oldimage.avatar_url);
+
+            const oldFilePath = path.resolve("uploads", "users", filename);
+            fs.unlink(oldFilePath, (err) => {
+              if (err) console.error('Xóa file cũ thất bại:', err.message);
+            });
+          }
+          userData.avatar_url = `/uploads/users/${req.file.filename}`;
+        }
     const updatedUser = await userService.updateUser(userId, userData);
+    if (!updatedUser) return res.status(404).json({ message: 'Không tìm thấy người dùng' });
     res.status(200).json(updatedUser);
   } catch (error) {
     res.status(404).json({ message: 'Error updating user', error: error.message });

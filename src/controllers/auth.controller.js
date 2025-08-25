@@ -59,6 +59,7 @@ export const login = async (req, res) => {
                 gender: user.gender,
                 userrole: user.userrole,
                 displayname: user.displayname,
+                avatar_url: user.avatar_url,
             }
         });
     } catch (error) {
@@ -115,6 +116,7 @@ export const googleLogin = async (req, res) => {
             gender: user.gender,
             userrole: user.userrole,
             displayname: user.displayname,
+            avatar_url: user.avatar_url,
         } });
   } catch (error) {
     res.status(401).json({ message: 'Invalid Google token', error: error.message });
@@ -176,6 +178,7 @@ export const facebookLogin = async (req, res) => {
             gender: user.gender,
             userrole: user.userrole,
             displayname: user.displayname,
+            avatar_url: user.avatar_url,
         }
     });
   } catch (error) {
@@ -243,6 +246,7 @@ export const getProfile = async (req, res) => {
             id: user.id,
             username: user.username,
             displayname: user.displayname,
+            avatar_url: user.avatar_url,
             useremail: user.useremail,
             birthday: user.birthday,
             phonenumber: user.phonenumber,

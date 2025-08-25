@@ -8,7 +8,7 @@ import {
 } from '../controllers/category.controller.js';
 import { verifyAccessToken } from '../middlewares/auth.middleware.js';
 import { authorizeRole } from '../middlewares/role.guard.middleware.js';
-import upload from '../middlewares/uploadslide.middleware.js';
+import upload from '../middlewares/upload.middleware.js';
 
 const router = express.Router();
 

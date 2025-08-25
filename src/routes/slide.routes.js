@@ -1,5 +1,5 @@
 import express from 'express';
-import upload from '../middlewares/uploadslide.middleware.js';
+import upload from '../middlewares/upload.middleware.js';
 import { uploadSlide, getSlides, deleteSlide, updateSlide } from '../controllers/slide.controller.js';
 import { verifyAccessToken } from '../middlewares/auth.middleware.js';
 import { authorizeRole } from '../middlewares/role.guard.middleware.js';

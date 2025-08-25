@@ -15,6 +15,10 @@ const User = sequelize.define('User', {
     type: DataTypes.STRING,
     allowNull: false,
   },
+  avatar_url:{
+    type: DataTypes.STRING,
+    allowNull: true,
+    },
   phonenumber: {
     type: DataTypes.STRING,
     allowNull: true,

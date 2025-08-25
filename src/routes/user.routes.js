@@ -2,6 +2,7 @@ import express from 'express';
 import * as userController from '../controllers/user.controller.js';
 import { verifyAccessToken } from '../middlewares/auth.middleware.js';
 import { authorizeRole } from '../middlewares/role.guard.middleware.js';
+import upload from '../middlewares/upload.middleware.js';
 
 const router = express.Router();
 
@@ -144,7 +145,12 @@ router.post('/', userController.createUser);
  *       404:
  *         description: Không tìm thấy user
  */
-router.put('/:id', verifyAccessToken, authorizeRole('admin', 'user'), userController.updateUser);
+router.put('/:id',(req, res, next) => {
+  req.params.folder = 'users';
+  next();
+},
+upload.single('avatar'),
+verifyAccessToken, authorizeRole('admin', 'user'), userController.updateUser);
 
 /**
  * @swagger
