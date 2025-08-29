@@ -11,6 +11,23 @@ export const getAllUsers = async (req, res) => {
   }
 }
 
+export const getUsers = async (req, res) => {
+  try {
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 10;
+    const search = req.query.search || "";
+    const sortBy = req.query.sortBy || "id";
+    const sortDir = req.query.sortDir === "desc" ? "DESC" : "ASC";
+
+    const result = await userService.getUsersPerPage({ page, limit, search, sortBy, sortDir });
+    res.json(result);
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Server error" });
+  }
+};
+
+
 export const getUserById = async (req, res) => {
   const userId = req.params.id;
   try {

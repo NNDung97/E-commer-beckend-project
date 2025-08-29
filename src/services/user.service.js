@@ -1,4 +1,5 @@
 import user from '../models/user.model.js';
+import { Op } from "sequelize"; 
 
 export const getAllUsers = async () => {
   try {
@@ -8,6 +9,31 @@ export const getAllUsers = async () => {
     throw new Error('Error fetching users: ' + error.message);
   }
 }
+
+export const getUsersPerPage = async ({ page, limit, search, sortBy, sortDir }) => {
+  const offset = (page - 1) * limit;
+
+  const { count, rows } = await user.findAndCountAll({
+    where: search
+      ? {
+          [Op.or]: [
+            { displayname: { [Op.like]: `%${search}%` } },
+            { useremail: { [Op.like]: `%${search}%` } },
+          ],
+        }
+      : {},
+    offset,
+    limit,
+    order: [[sortBy, sortDir]],
+  });
+
+  return {
+    data: rows,
+    total: count,
+    page,
+    limit,
+  };
+};
 
 export const getUserByEmail = async (email) => {
   try {

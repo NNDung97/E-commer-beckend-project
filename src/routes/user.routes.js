@@ -27,6 +27,80 @@ router.get('/', verifyAccessToken, authorizeRole('admin'), userController.getAll
 
 /**
  * @swagger
+ * /api/users/getuser:
+ *   get:
+ *     summary: Get users with pagination
+ *     tags:
+ *       - Users
+ *     description: Lấy danh sách user có phân trang, search, sort
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *         schema:
+ *           type: integer
+ *           example: 1
+ *         description: Trang hiện tại (mặc định 1)
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           example: 10
+ *         description: Số bản ghi mỗi trang (mặc định 10)
+ *       - in: query
+ *         name: search
+ *         schema:
+ *           type: string
+ *           example: "john"
+ *         description: Từ khóa tìm kiếm theo name hoặc email
+ *       - in: query
+ *         name: sortBy
+ *         schema:
+ *           type: string
+ *           example: "id"
+ *         description: "Trường để sắp xếp, ví dụ: id | name | email"
+ *       - in: query
+ *         name: sortDir
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           example: asc
+ *         description: Chiều sắp xếp
+ *     responses:
+ *       200:
+ *         description: Danh sách user có phân trang
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: integer
+ *                         example: 1
+ *                       name:
+ *                         type: string
+ *                         example: "John Doe"
+ *                       email:
+ *                         type: string
+ *                         example: "john@example.com"
+ *                 total:
+ *                   type: integer
+ *                   example: 50
+ *                 page:
+ *                   type: integer
+ *                   example: 1
+ *                 limit:
+ *                   type: integer
+ *                   example: 10
+ */
+router.get("/getuser", userController.getUsers);
+
+/**
+ * @swagger
  * /api/users/{id}:
  *   get:
  *     summary: Lấy thông tin người dùng theo ID (Admin và chính user đó mới xem được)
