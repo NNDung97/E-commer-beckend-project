@@ -276,7 +276,7 @@ router.post('/register', authController.Register);
  *         description: Dữ liệu không hợp lệ
  */
 // router.post('/admin/register', verifyAccessToken, authorizeRole('admin'), authController.StaffRegister);
-router.post('/admin/register', authController.StaffRegister);
+router.post('/admin/register',verifyAccessToken, authorizeRole('admin'), authController.StaffRegister);
 
 /**
  * @swagger

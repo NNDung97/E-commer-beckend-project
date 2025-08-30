@@ -330,7 +330,9 @@ export const Register = async (req, res) => {
 }
 
 export const StaffRegister = async (req, res) => {
-    const { username, useremail, userpassword, userrole } = req.body;
+    console.log("check staff info",req.body);
+    
+    const { username, displayname, useremail, userpassword, phonenumber, birthday, address, userrole, isactive } = req.body;
 
     try {
         const existingUsername = await User.findOne({ where: { username } });
@@ -349,12 +351,18 @@ export const StaffRegister = async (req, res) => {
         }
 
         const hashedPassword = await bcrypt.hash(userpassword, 10);
+        const birthdayValue = birthday && birthday !== "Invalid date" ? birthday : null;
         const newUser = await User.create({
             username,
+            displayname,
             useremail,
             userpassword: hashedPassword,
+            phonenumber,
+            birthday: birthdayValue,
+            address,
             userrole: userrole,
             isVerified: true,
+            isactive,
         });
 
         res.status(201).json({
