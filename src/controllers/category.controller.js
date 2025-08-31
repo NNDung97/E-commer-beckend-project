@@ -24,7 +24,7 @@ export const getCategoryById = async (req, res) => {
 
 export const createCategory = async (req, res) => {
   try {
-    console.log("check file",req.body);
+    console.log("check file",req.file);
 
     if (!req.file) {
       return res.status(400).json({ message: 'Chưa chọn file' });
@@ -34,7 +34,7 @@ export const createCategory = async (req, res) => {
     const cate_data = {
       name: req.body.name,
       image_url: req.file.filename,
-      image_link: req.file.image_url,
+      image_link: url,
       description: req.body.description
     };
     const category = await categoryService.createCategory(cate_data);
@@ -80,10 +80,23 @@ export const updateCategory = async (req, res) => {
 
 export const deleteCategory = async (req, res) => {
   try {
+    const oldimage = await categoryService.getCategoryById(req.params.id);
+
     const deleted = await categoryService.deleteCategory(req.params.id);
-    if (!deleted) return res.status(404).json({ message: 'Không tìm thấy danh mục' });
-    res.json({ message: 'Xóa danh mục thành công' });
+    if (!deleted) return res.status(404).json({ message: "Không tìm thấy danh mục" });
+
+    if (oldimage && oldimage.image_url) {
+      const oldFilePath = path.resolve("uploads", "categories", oldimage.image_url);
+      fs.unlink(oldFilePath, (err) => {
+        if (err && err.code !== "ENOENT") {
+          console.error("Xóa file cũ thất bại:", err.message);
+        }
+      });
+    }
+
+    res.json({ message: "Xóa danh mục thành công", id: req.params.id });
   } catch (error) {
-    res.status(500).json({ message: 'Lỗi khi xóa danh mục' });
+    console.error(error);
+    res.status(500).json({ message: "Lỗi khi xóa danh mục" });
   }
 };
