@@ -9,6 +9,10 @@ import ProductReview from './productReview.model.js';
 import User from './user.model.js';
 import Payment from './payment.model.js';
 import Cart from './cart.model.js';
+import FlashSale from "./flashSale.model.js";
+import FlashSaleItem from "./flashSaleItem.model.js";
+import FlashSaleOrder from "./flashSaleOrder.model.js";
+import FlashSaleOrderItem from "./flashSaleOrderItem.model.js";
 
 // ==== Product - Category ====
 Category.hasMany(Product, { foreignKey: 'category_id' });
@@ -54,6 +58,17 @@ Cart.belongsTo(User,  { foreignKey: 'user_id', as: 'user' });
 Product.hasMany(Cart, { foreignKey: 'product_id', as: 'cartItems' });
 Cart.belongsTo(Product,{ foreignKey: 'product_id', as: 'product'  });
 
+// ==== Flash Sale - Flash Sale Item ====
+FlashSale.hasMany(FlashSaleItem, { foreignKey: 'flash_sale_id', as: 'items' });
+FlashSaleItem.belongsTo(FlashSale, { foreignKey: 'flash_sale_id', as: 'flashSale' });
+FlashSaleItem.belongsTo(Product, { foreignKey: "product_id", as: "product" });
+// ==== Flash Sale Order - Flash Sale Order Item ====
+FlashSaleOrder.hasMany(FlashSaleOrderItem, { foreignKey: 'order_id', as: 'items' });
+FlashSaleOrderItem.belongsTo(FlashSaleOrder, { foreignKey: 'order_id', as: 'order' });
+// ==== Flash Sale Item - Flash Sale Order Item ====
+FlashSaleItem.hasMany(FlashSaleOrderItem, { foreignKey: 'flash_sale_item_id', as: 'orderItems' });
+FlashSaleOrderItem.belongsTo(FlashSaleItem, { foreignKey: 'flash_sale_item_id', as: 'flashSaleItem' });
+
 export {
   Product,
   Category,
@@ -65,5 +80,9 @@ export {
   ProductReview,
   User,
   Payment,
-  Cart
+  Cart,
+  FlashSale,
+  FlashSaleItem,
+  FlashSaleOrder,
+  FlashSaleOrderItem
 };

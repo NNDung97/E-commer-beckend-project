@@ -18,6 +18,10 @@ import orderRoutes from './src/routes/order.routes.js';
 import cartRoutes from './src/routes/cart.routes.js';
 import paymentRoutes from './src/routes/payment.routes.js';
 import slideRoutes from './src/routes/slide.routes.js';
+import flashSaleRoutes from './src/routes/flashSale.routes.js';
+import flashSaleItemRoutes from './src/routes/flashSaleItem.routes.js';
+import flashSaleOrderRoutes from './src/routes/flashSaleOrder.routes.js';
+import flashSaleOrderItemRoutes from './src/routes/flashSaleOrderItem.routes.js';
 
 dotenv.config();
 
@@ -51,6 +55,10 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/carts', cartRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/slides', slideRoutes);
+app.use('/api/flashsales', flashSaleRoutes);
+app.use('/api/flashsale-items', flashSaleItemRoutes);
+app.use('/api/flash-sale-orders', flashSaleOrderRoutes);
+app.use('/api/flash-sale-order-items', flashSaleOrderItemRoutes);
 
 // 404 handler
 app.use((req, res) => {
