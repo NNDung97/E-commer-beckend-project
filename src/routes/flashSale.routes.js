@@ -26,6 +26,12 @@ const router = Router();
  */
 
 /**
+import express from "express";
+import * as flashSaleController from "../controllers/flashSale.controller.js";
+
+const router = express.Router();
+
+/**
  * @swagger
  * /api/flashsales:
  *   get:
@@ -34,13 +40,20 @@ const router = Router();
  *     parameters:
  *       - in: query
  *         name: page
- *         schema: { type: integer, default: 1 }
+ *         schema:
+ *           type: integer
+ *           default: 1
  *       - in: query
  *         name: limit
- *         schema: { type: integer, default: 10 }
+ *         schema:
+ *           type: integer
+ *           default: 5
  *       - in: query
  *         name: sort
- *         schema: { type: string, enum: [asc, desc], default: desc }
+ *         schema:
+ *           type: string
+ *           enum: [asc, desc]
+ *           default: desc
  *     responses:
  *       200:
  *         description: Danh sách flash sales
@@ -49,13 +62,20 @@ const router = Router();
  *             schema:
  *               type: object
  *               properties:
- *                 total: { type: integer }
- *                 page: { type: integer }
- *                 limit: { type: integer }
+ *                 total:
+ *                   type: integer
+ *                 page:
+ *                   type: integer
+ *                 limit:
+ *                   type: integer
+ *                 totalPages:
+ *                   type: integer
  *                 data:
  *                   type: array
- *                   items: { $ref: '#/components/schemas/FlashSale' }
- *       500: { description: Lỗi server }
+ *                   items:
+ *                     $ref: '#/components/schemas/FlashSale'
+ *       500:
+ *         description: Lỗi server
  *   post:
  *     summary: Tạo mới flash sale
  *     tags: [FlashSales]
@@ -63,10 +83,13 @@ const router = Router();
  *       required: true
  *       content:
  *         application/json:
- *           schema: { $ref: '#/components/schemas/FlashSale' }
+ *           schema:
+ *             $ref: '#/components/schemas/FlashSale'
  *     responses:
- *       201: { description: Tạo flash sale thành công }
- *       400: { description: Dữ liệu không hợp lệ }
+ *       201:
+ *         description: Tạo flash sale thành công
+ *       400:
+ *         description: Dữ liệu không hợp lệ
  */
 router.get("/", flashSaleController.getAllFlashSales);
 router.post("/", flashSaleController.createFlashSale);

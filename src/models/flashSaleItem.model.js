@@ -47,6 +47,10 @@ FlashSaleItem.associate = (models) => {
     foreignKey: "flash_sale_item_id",
     as: "orders"
   });
+  FlashSaleItem.belongsTo(models.Product, {
+    foreignKey: "product_id",
+    as: "product"
+  });
 };
 
 export default FlashSaleItem;

@@ -12,12 +12,17 @@ export const createFlashSale = async (req, res) => {
 
 export const getAllFlashSales = async (req, res) => {
   try {
-    const sales = await flashSaleService.getAllFlashSales();
-    res.json(sales);
-  } catch (error) {
-    res.status(500).json({ message: "Error fetching flash sales", error: error.message });
+    const page = parseInt(req.query.page) || 1;
+    const limit = parseInt(req.query.limit) || 5;
+
+    const result = await flashSaleService.getAllFlashSales(page, limit);
+
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
   }
 };
+
 
 export const getFlashSaleById = async (req, res) => {
   try {

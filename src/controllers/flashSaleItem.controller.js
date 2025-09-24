@@ -3,7 +3,8 @@ import * as flashSaleItemService from "../services/flashSaleItem.service.js";
 
 export const createFlashSaleItem = async (req, res) => {
   try {
-    const item = await flashSaleItemService.createFlashSaleItem(req.body);
+    const flashSaleId = req.params.flashSaleId;
+    const item = await flashSaleItemService.createFlashSaleItem({ ...req.body, flash_sale_id: flashSaleId });
     res.status(201).json(item);
   } catch (error) {
     res.status(500).json({ message: "Error creating flash sale item", error: error.message });
