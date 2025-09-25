@@ -158,7 +158,7 @@ router.post("/:flashSaleId/items",(req, res) => flashSaleItemController.createFl
  *         description: Sản phẩm flash sale đã được cập nhật
  */
 router.put("/:id", (req, res) =>
-  flashSaleItemController.update(req, res)
+  flashSaleItemController.updateFlashSaleItem(req, res)
 );
 
 /**
