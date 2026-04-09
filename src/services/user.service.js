@@ -1,5 +1,6 @@
 import user from '../models/user.model.js';
-import { Op } from "sequelize"; 
+import { Op } from "sequelize";
+import { sanitizeUserData, removeEmptyFields } from '../utils/sanitize.js'; 
 
 export const getAllUsers = async () => {
   try {
@@ -69,16 +70,29 @@ export const createUser = async (userData) => {
 }
 
 export const updateUser = async (id, userData) => {
+  console.log('Raw Data:', userData)
+
   try {
-    const [updated] = await user.update(userData, {
+    // 1. Sanitize data
+    const cleanData = sanitizeUserData(userData)
+
+    // 2. Remove undefined/null fields (optional)
+    const filteredData = removeEmptyFields(cleanData)
+
+    console.log('Clean Data:', filteredData)
+
+    // 3. Update DB
+    const [updated] = await user.update(filteredData, {
       where: { id }
-    });
+    })
+
     if (!updated) {
-      throw new Error('User not found or no changes made');
+      throw new Error('User not found or no changes made')
     }
-    return updated;
+
+    return updated
   } catch (error) {
-    throw new Error('Error updating user: ' + error.message);
+    throw new Error('Error updating user: ' + error.message)
   }
 }
 
